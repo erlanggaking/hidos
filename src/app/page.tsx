@@ -7,6 +7,7 @@ import { pdf } from '@react-pdf/renderer';
 import { InvoiceDocument } from "@/components/pdf/InvoiceDocument";
 import { DeliveryNoteDocument } from "@/components/pdf/DeliveryNoteDocument";
 import { QuotationDocument } from "@/components/pdf/QuotationDocument";
+import { ProformaInvoiceDocument } from "@/components/pdf/ProformaInvoiceDocument";
 
 interface DocumentRecord {
   id: string;
@@ -61,6 +62,7 @@ export default function Home() {
     switch (type) {
       case 'INVOICE': return <InvoiceDocument {...props} />;
       case 'PENAWARAN': return <QuotationDocument {...props} />;
+      case 'PROFORMA_INVOICE': return <ProformaInvoiceDocument {...props} />;
       default: return <DeliveryNoteDocument {...props} />;
     }
   };
@@ -291,7 +293,7 @@ export default function Home() {
                   <tr key={doc.id} className="hover:bg-white/80 transition-colors group">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-xl ${doc.type === 'INVOICE' ? 'bg-indigo-50 text-indigo-600' : doc.type === 'PENAWARAN' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                        <div className={`p-2 rounded-xl ${doc.type === 'INVOICE' ? 'bg-indigo-50 text-indigo-600' : doc.type === 'PENAWARAN' ? 'bg-amber-50 text-amber-600' : doc.type === 'PROFORMA_INVOICE' ? 'bg-cyan-50 text-cyan-600' : 'bg-emerald-50 text-emerald-600'}`}>
                           <FileText className="w-4 h-4" />
                         </div>
                         <span className="text-sm font-bold text-slate-800 tracking-tight" style={{ fontFamily: 'var(--font-inter)' }}>{doc.document_no}</span>
@@ -303,9 +305,11 @@ export default function Home() {
                           ? 'bg-indigo-50 text-indigo-700 border-indigo-200/60' 
                           : doc.type === 'PENAWARAN'
                           ? 'bg-amber-50 text-amber-700 border-amber-200/60'
+                          : doc.type === 'PROFORMA_INVOICE'
+                          ? 'bg-cyan-50 text-cyan-700 border-cyan-200/60'
                           : 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
                       }`}>
-                        {doc.type === 'INVOICE' ? 'INVOICE' : doc.type === 'PENAWARAN' ? 'PENAWARAN' : 'SURAT JALAN'}
+                        {doc.type === 'INVOICE' ? 'INVOICE' : doc.type === 'PENAWARAN' ? 'PENAWARAN' : doc.type === 'PROFORMA_INVOICE' ? 'PROFORMA' : 'SURAT JALAN'}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-normal max-w-[200px]">

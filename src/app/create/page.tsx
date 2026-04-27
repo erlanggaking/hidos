@@ -8,9 +8,10 @@ import { pdf } from '@react-pdf/renderer';
 import { InvoiceDocument } from "@/components/pdf/InvoiceDocument";
 import { DeliveryNoteDocument } from "@/components/pdf/DeliveryNoteDocument";
 import { QuotationDocument } from "@/components/pdf/QuotationDocument";
+import { ProformaInvoiceDocument } from "@/components/pdf/ProformaInvoiceDocument";
 import { useRouter } from "next/navigation";
 
-type DocType = 'INVOICE' | 'SURAT_JALAN' | 'PENAWARAN';
+type DocType = 'INVOICE' | 'SURAT_JALAN' | 'PENAWARAN' | 'PROFORMA_INVOICE';
 
 interface Client {
   id: string;
@@ -95,7 +96,7 @@ export default function CreateDocument() {
 
     try {
       // 1. SEQUENTIAL NUMBERING LOGIC
-      const prefix = type === 'INVOICE' ? 'INV' : type === 'PENAWARAN' ? 'PNW' : 'SJ';
+      const prefix = type === 'INVOICE' ? 'INV' : type === 'PENAWARAN' ? 'PNW' : type === 'PROFORMA_INVOICE' ? 'PI' : 'SJ';
       const datePart = documentDate.replace(/-/g, ''); // YYYYMMDD
       const monthPrefix = datePart.substring(0, 6); // YYYYMM
       
@@ -154,6 +155,8 @@ export default function CreateDocument() {
         ? <InvoiceDocument {...props} /> 
         : type === 'PENAWARAN'
         ? <QuotationDocument {...props} />
+        : type === 'PROFORMA_INVOICE'
+        ? <ProformaInvoiceDocument {...props} />
         : <DeliveryNoteDocument {...props} />;
         
       const blob = await pdf(docElement).toBlob();
@@ -242,7 +245,11 @@ export default function CreateDocument() {
         link.click();
       }
       
-      setSuccessMsg(`${previewType === 'INVOICE' ? 'Invoice' : previewType === 'PENAWARAN' ? 'Penawaran' : 'Surat Jalan'} berhasil dibuat dan disimpan!`);
+      const docDescription = previewType === 'INVOICE' ? 'Invoice' : 
+                            previewType === 'PENAWARAN' ? 'Penawaran' : 
+                            previewType === 'PROFORMA_INVOICE' ? 'Proforma Invoice' : 'Surat Jalan';
+      
+      setSuccessMsg(`${docDescription} berhasil dibuat dan disimpan!`);
       setPreviewMode(false);
       resetForm();
 
@@ -274,7 +281,7 @@ export default function CreateDocument() {
         <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900" style={{ fontFamily: 'var(--font-outfit)' }}>
-              Preview {previewType === 'INVOICE' ? 'Invoice' : previewType === 'PENAWARAN' ? 'Penawaran' : 'Surat Jalan'}
+              Preview {previewType === 'INVOICE' ? 'Invoice' : previewType === 'PENAWARAN' ? 'Penawaran' : previewType === 'PROFORMA_INVOICE' ? 'Proforma Invoice' : 'Surat Jalan'}
             </h1>
             <p className="text-slate-500 mt-1">Nomor Urut Dokumen: <strong className="text-indigo-600">{previewDocNo}</strong></p>
           </div>
@@ -498,7 +505,7 @@ export default function CreateDocument() {
         </div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-6">
           <button
             onClick={() => handlePreview('PENAWARAN')}
             disabled={!!isGenerating}
@@ -528,6 +535,22 @@ export default function CreateDocument() {
                 <Eye className="w-5 h-5 text-white/90" />
               )}
               <span className="text-white font-bold tracking-wide">Surat Jalan</span>
+            </div>
+          </button>
+
+          <button
+            onClick={() => handlePreview('PROFORMA_INVOICE')}
+            disabled={!!isGenerating}
+            className="flex-1 group relative overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 p-[1px] shadow-lg shadow-cyan-500/20 transition-all hover:shadow-cyan-500/40 hover:-translate-y-1 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+            <div className="relative flex h-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-4">
+              {isGenerating === 'PROFORMA_INVOICE' ? (
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              ) : (
+                <Eye className="w-5 h-5 text-white/90" />
+              )}
+              <span className="text-white font-bold tracking-wide text-xs">Proforma Invoice</span>
             </div>
           </button>
 
